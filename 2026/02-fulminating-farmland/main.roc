@@ -1,7 +1,5 @@
 import "input.dat" as input : Str
 
-colors = "roygbv".to_utf8()
-
 main! = |_| {
 	ans = score(input)
 
@@ -14,26 +12,13 @@ main! = |_| {
 
 resort : Str -> Str
 resort = |s| {
-	bytes = s.to_utf8()
-		.sort_with(
-			|a, b| {
-				a_idx = colors.find_first_index(|c| c == a) ?? 0
-				b_idx = colors.find_first_index(|c| c == b) ?? 0
-				if (a_idx == 0)
-					if (b_idx == 0)
-						Same
-					else
-						Before
-				else if (b_idx == 0)
-					After
-				else
-					b_idx.order_relative_to(a_idx)
-			},
-		)
+	rank = |c| "rvbgyo".to_utf8().find_first_index(|x| x == c) ?? 0
+	bytes = s.to_utf8().sort_with(|a, b| rank(a).order_relative_to(rank(b)))
 	Str.from_utf8(bytes) ?? ""
 }
 
 score = |s| {
+	colors = "roygbv".to_utf8()
 	s.to_utf8()
 		.fold(
 			0,
