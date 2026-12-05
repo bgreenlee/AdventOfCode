@@ -1,12 +1,16 @@
-import "input.dat" as input : Str
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+import cli.Stdin
+import cli.Stdout
 
 main! = |_| {
+	input = Str.from_utf8(Stdin.read_to_end!()?)?
+
 	ans = score(input)
+	Stdout.line!("Part 1: ${ans.to_str()}")?
 
-	echo!("Part 1: ${ans.to_str()}\n")
+	ans_resorted = score(resort(input))
+	Stdout.line!("Part 2: ${ans_resorted.to_str()}")?
 
-	resorted = resort(input)
-	echo!("Part 2: ${score(resorted).to_str()}\n")
 	Ok({})
 }
 
