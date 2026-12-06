@@ -7,8 +7,8 @@ structure Point where
   y : Int
 deriving BEq, Hashable, Repr, Ord
 instance : LE Point := leOfOrd
-instance : Add Point := ⟨fun p q => {x := p.x + q.x, y := p.y + q.y}⟩
-instance : Sub Point := ⟨fun p q => {x := p.x - q.x, y := p.y - q.y}⟩
+instance : Add Point := ⟨fun p q => ⟨p.x + q.x, p.y + q.y⟩⟩
+instance : Sub Point := ⟨fun p q => ⟨p.x - q.x, p.y - q.y⟩⟩
 def Point.rotate (p : Point) : Point := ⟨-p.y, p.x⟩
 
 
