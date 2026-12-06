@@ -24,13 +24,13 @@ def buildTreeSet (input : String) : HashSet Point := Id.run do
   return trees
 
 
-def countSquares (grid : HashSet Point) : Nat := Id.run do
-  let maxX := grid.fold (fun mx p => max mx p.x) 0
+def countSquares (trees : HashSet Point) : Nat := Id.run do
+  let maxX := trees.fold (fun mx p => max mx p.x) 0
   let mut count := 0
-  for p in grid do
+  for p in trees do
     for i in 1...=maxX-p.x do
       let corners := [p + ⟨i, 0⟩, p + ⟨0, i⟩, p + ⟨i, i⟩]
-      if corners.all grid.contains then
+      if corners.all trees.contains then
         count := count + 1
 
   return count
