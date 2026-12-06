@@ -8,6 +8,8 @@ structure Point where
 deriving BEq, Hashable, Repr, Ord
 instance : LE Point := leOfOrd
 instance : Add Point := ⟨fun p q => {x := p.x + q.x, y := p.y + q.y}⟩
+instance : Sub Point := ⟨fun p q => {x := p.x - q.x, y := p.y - q.y}⟩
+def Point.rotate (p : Point) : Point := ⟨-p.y, p.x⟩
 
 
 def buildTreeSet (input : String) : HashSet Point := Id.run do
@@ -34,18 +36,16 @@ def countSquares (grid : HashSet Point) : Nat := Id.run do
   return count
 
 
-def countRotatedSquares (grid : HashSet Point) : Nat := Id.run do
-  let (maxX, maxY) := grid.fold (fun (mx, my) p => (max mx p.x, max my p.y)) (0, 0)
-  let mut found : HashSet (List Point) := {}
-  for p in grid do
-    for dx in 1...=maxX-p.x do
-      for dy in 0...=maxY-p.y do
-        let corners := [p, p + ⟨dx, dy⟩, p + ⟨dx - dy, dx + dy⟩, p + ⟨-dy, dx⟩].mergeSort
-        -- let corners := [p, p.rot, p.rot.rot, p.rot.rot.rot].mergeSort
-        if corners.all grid.contains && !found.contains corners then
-          found := found.insert corners
+def countRotatedSquares (trees : HashSet Point) : Nat := Id.run do
+  let mut count := 0
+  for p in trees do
+    for q in trees do
+      if p == q then continue
+      let d := (q - p).rotate
+      if trees.contains (p + d) && trees.contains (q + d) then
+        count := count + 1
 
-  return found.size
+  return count / 4
 
 
 def main : IO Unit := do
