@@ -1,20 +1,21 @@
 def shortestRepeat (s : String) : Nat := Id.run do
-  let sArr := s.toList.toArray
-  for len in [1:s.length] do
-    let mut modArr : Array (Option Char) := Array.replicate len none
+  let charsIdx := s.toList.toArray.zipIdx
+
+  for len in [1:charsIdx.size] do
+    let mut slots : Array (Option Char) := .replicate len none
     let mut ok := true
-    for i in [0:sArr.size] do
-      if sArr[i]? != some '?' then
-        match modArr[(i % len)]! with
-        | some c =>
-          if c != sArr[i]? then
+    for (c, i) in charsIdx do
+      if c != '?' then
+        match slots[(i % len)]! with
+        | some prevC =>
+          if prevC != c then
             ok := false
             break
-        | none => modArr := modArr.set! (i % len) sArr[i]?
+        | none => slots := slots.set! (i % len) (some c)
 
     if ok then return len
 
-  return s.length
+  return charsIdx.size
 
 
 def part1 (lines : List String) : Nat := (lines.map shortestRepeat).sum
