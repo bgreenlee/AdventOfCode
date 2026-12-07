@@ -1,36 +1,26 @@
-import Std.Data.HashMap
-open Std
-
-
 def shortestRepeat (s : String) : Nat := Id.run do
   let sArr := s.toList.toArray
   for len in [1:s.length] do
-    let mut modMap : HashMap Nat (Option Char) := {}
+    let mut modArr : Array (Option Char) := Array.replicate len none
     let mut ok := true
     for i in [0:sArr.size] do
       if sArr[i]? != some '?' then
-        match modMap.get? (i % len) with
+        match modArr[(i % len)]! with
         | some c =>
           if c != sArr[i]? then
             ok := false
             break
-        | none => modMap := modMap.insert (i % len) sArr[i]?
+        | none => modArr := modArr.set! (i % len) sArr[i]?
 
     if ok then return len
 
   return s.length
 
-def part1 (lines : List String) : Nat :=
-  lines.foldl (fun total line =>
-    let minRepeat := shortestRepeat line
-    total + minRepeat
-  ) 0
+
+def part1 (lines : List String) : Nat := (lines.map shortestRepeat).sum
 
 
-def part2 (lines : List String) : Nat :=
-  let line := String.join lines
-  let minRepeat := shortestRepeat line
-  minRepeat
+def part2 (lines : List String) : Nat := shortestRepeat (String.join lines)
 
 
 def main : IO Unit := do
