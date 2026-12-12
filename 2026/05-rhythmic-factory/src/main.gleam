@@ -15,36 +15,49 @@ pub fn main() {
 }
 
 fn part1(buttons: List(String)) -> Int {
-  permutations_up_to(buttons, 3)
-  |> list.fold([], fn(results, buttons) -> List(Int) {
-    let display =
-      list.fold(buttons, 0, fn(display, button) -> Int {
-        update_display(display, button)
-      })
-    [display, ..results]
-  })
-  |> list.unique
-  |> list.sort(by: int.compare)
-  |> list.fold(0, fn(acc, n) -> Int { acc + n })
+  let nodes = set.new() |> set.insert(0)
+  build_graph(nodes, 0, buttons, 3)
+  |> set.fold(0, fn(acc, n) -> Int { acc + n })
 }
 
 fn part2(buttons: List(String)) -> Int {
-  // dumbest solution: just push a lot of random buttons
-  let #(results, _) =
-    int.range(from: 0, to: 100_000_000, with: #(set.new(), 0), run: fn(acc, _i) {
-      let #(result_set, display) = acc
-      // pick random button
-      let button = case list.sample(buttons, 1) {
-        [first] -> first
-        _ -> panic
-      }
-      let display = push_button(display, button, 9999)
-      let result_set = set.insert(result_set, display)
-      #(result_set, display)
-    })
-
-  results
+  let nodes = set.new() |> set.insert(0)
+  build_graph2(nodes, 0, buttons)
   |> set.fold(0, fn(acc, n) -> Int { acc + n })
+}
+
+fn build_graph(
+  nodes: set.Set(Int),
+  display: Int,
+  buttons: List(String),
+  presses_remaining: Int,
+) -> set.Set(Int) {
+  case presses_remaining {
+    0 -> nodes
+    _ ->
+      list.fold(buttons, nodes, fn(seen, button) {
+        let updated_display = push_button(display, button, 999)
+        let seen = set.insert(seen, updated_display)
+        build_graph(seen, updated_display, buttons, presses_remaining - 1)
+      })
+  }
+}
+
+fn build_graph2(
+  nodes: set.Set(Int),
+  display: Int,
+  buttons: List(String),
+) -> set.Set(Int) {
+  list.fold(buttons, nodes, fn(seen, button) {
+    let updated_display = push_button(display, button, 9999)
+    case set.contains(seen, updated_display) {
+      True -> seen
+      False -> {
+        let seen = set.insert(seen, updated_display)
+        build_graph2(seen, updated_display, buttons)
+      }
+    }
+  })
 }
 
 fn parse_input(input: String) -> List(String) {
@@ -54,44 +67,12 @@ fn parse_input(input: String) -> List(String) {
   |> string.split(on: "] [")
 }
 
-/// Returns all permutations with replacement of lengths 0 through `k`.
-fn permutations_up_to(items: List(a), max_length k: Int) -> List(List(a)) {
-  case k < 0 {
-    True -> []
-    False -> do_permutations(items, k, [[]], [[]])
-  }
-}
-
-fn do_permutations(
-  items: List(a),
-  remaining: Int,
-  current_level: List(List(a)),
-  acc: List(List(a)),
-) -> List(List(a)) {
-  case remaining {
-    0 -> acc
-    _ -> {
-      let next_level =
-        list.flat_map(current_level, fn(perm) {
-          list.map(items, fn(item) { [item, ..perm] })
-        })
-
-      do_permutations(
-        items,
-        remaining - 1,
-        next_level,
-        list.append(acc, next_level),
-      )
-    }
-  }
-}
-
 fn str_to_int(str: String) -> Int {
   int.parse(str) |> result.unwrap(0)
 }
 
-fn update_display(display: Int, button: String) -> Int {
-  case button {
+fn push_button(display: Int, button: String, max: Int) -> Int {
+  let updated_display = case button {
     "*" <> a -> display * str_to_int(a)
     "/" <> a -> display / str_to_int(a)
     "oct" -> int.to_base8(display) |> str_to_int()
@@ -106,11 +87,6 @@ fn update_display(display: Int, button: String) -> Int {
         _ -> display
       }
   }
-}
-
-/// Like `update_display`, but ignores the press if the result would exceed `max`.
-fn push_button(display: Int, button: String, max: Int) -> Int {
-  let updated_display = update_display(display, button)
   case updated_display > max {
     True -> display
     False -> updated_display
