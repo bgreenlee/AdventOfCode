@@ -16,48 +16,14 @@ pub fn main() {
 
 fn part1(buttons: List(String)) -> Int {
   let nodes = set.new() |> set.insert(0)
-  build_graph(nodes, 0, buttons, 3)
+  build_graph_with_limit(nodes, 0, buttons, 3, 999)
   |> set.fold(0, fn(acc, n) -> Int { acc + n })
 }
 
 fn part2(buttons: List(String)) -> Int {
   let nodes = set.new() |> set.insert(0)
-  build_graph2(nodes, 0, buttons)
+  build_graph_without_limit(nodes, 0, buttons, 9999)
   |> set.fold(0, fn(acc, n) -> Int { acc + n })
-}
-
-fn build_graph(
-  nodes: set.Set(Int),
-  display: Int,
-  buttons: List(String),
-  presses_remaining: Int,
-) -> set.Set(Int) {
-  case presses_remaining {
-    0 -> nodes
-    _ ->
-      list.fold(buttons, nodes, fn(seen, button) {
-        let updated_display = push_button(display, button, 999)
-        let seen = set.insert(seen, updated_display)
-        build_graph(seen, updated_display, buttons, presses_remaining - 1)
-      })
-  }
-}
-
-fn build_graph2(
-  nodes: set.Set(Int),
-  display: Int,
-  buttons: List(String),
-) -> set.Set(Int) {
-  list.fold(buttons, nodes, fn(seen, button) {
-    let updated_display = push_button(display, button, 9999)
-    case set.contains(seen, updated_display) {
-      True -> seen
-      False -> {
-        let seen = set.insert(seen, updated_display)
-        build_graph2(seen, updated_display, buttons)
-      }
-    }
-  })
 }
 
 fn parse_input(input: String) -> List(String) {
@@ -91,4 +57,49 @@ fn push_button(display: Int, button: String, max: Int) -> Int {
     True -> display
     False -> updated_display
   }
+}
+
+// build a graph of numbers that can be reached with each button press
+// limiting it to the given number of presses
+fn build_graph_with_limit(
+  nodes: set.Set(Int),
+  display: Int,
+  buttons: List(String),
+  presses_remaining: Int,
+  display_max: Int,
+) -> set.Set(Int) {
+  case presses_remaining {
+    0 -> nodes
+    _ ->
+      list.fold(buttons, nodes, fn(seen, button) {
+        let updated_display = push_button(display, button, display_max)
+        let seen = set.insert(seen, updated_display)
+        build_graph_with_limit(
+          seen,
+          updated_display,
+          buttons,
+          presses_remaining - 1,
+          display_max,
+        )
+      })
+  }
+}
+
+// build a graph of numbers that can be reached from any number of button presses
+fn build_graph_without_limit(
+  nodes: set.Set(Int),
+  display: Int,
+  buttons: List(String),
+  display_max: Int,
+) -> set.Set(Int) {
+  list.fold(buttons, nodes, fn(seen, button) {
+    let updated_display = push_button(display, button, display_max)
+    case set.contains(seen, updated_display) {
+      True -> seen
+      False -> {
+        let seen = set.insert(seen, updated_display)
+        build_graph_without_limit(seen, updated_display, buttons, display_max)
+      }
+    }
+  })
 }
