@@ -1,0 +1,5 @@
+name = "main"
+
+[dependencies]
+gleam_stdlib = ">= 1.3.1 and < 2.0.0"
+simplinput = ">= 1.0.0 and < 2.0.0"
